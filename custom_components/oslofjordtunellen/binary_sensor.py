@@ -18,4 +18,4 @@ class Flag(TrafficEntity, BinarySensorEntity):
 
     @property
     def is_on(self):
-        return getattr(self.coordinator.data, self.key)
+        return getattr(self.coordinator.data, self.key) if self.available else None

@@ -141,6 +141,42 @@ class TrafficTests(unittest.TestCase):
                 check(r, now=NOW + timedelta(hours=hours)).status, expected
             )
 
+    def test_unchanged_publication_is_not_a_stale_response(self):
+        old = int((NOW - timedelta(minutes=11)).timestamp())
+        data = {
+            "features": [
+                {
+                    "properties": {
+                        "pubId": old,
+                        "data": [
+                            {"datex": {"situationRecord": [record("roadClosed")]}}
+                        ],
+                    }
+                }
+            ],
+            "type": "FeatureCollection",
+            "numberMatched": 1,
+            "timeStamp": NOW.isoformat(),
+        }
+        self.assertEqual(evaluate(data, NOW).status, "closed")
+        data["timeStamp"] = (NOW - timedelta(minutes=11)).isoformat()
+        data["features"][0]["properties"]["pubId"] = int(NOW.timestamp())
+        with self.assertRaisesRegex(ValueError, "WFS response timestamp"):
+            evaluate(data, NOW)
+
+    def test_invalid_clock(self):
+        for stamp in [NOW.replace(tzinfo=None), NOW + timedelta(minutes=3)]:
+            with self.assertRaises(ValueError):
+                evaluate(
+                    {
+                        "features": [],
+                        "type": "FeatureCollection",
+                        "numberMatched": 0,
+                        "timeStamp": stamp.isoformat(),
+                    },
+                    NOW,
+                )
+
     def test_bad_data(self):
         data = {
             "features": [],

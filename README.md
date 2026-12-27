@@ -50,7 +50,7 @@ Inneholder data fra [Statens vegvesen](https://dataut.vegvesen.no/nb/dataservice
 
 Åpen betyr at det ikke finnes kjente vesentlige hindringer i meldingene. Meldinger kan være forsinket, og enkelte typer regulering kan mangle. Integrasjonen leser ingen fysiske bommer. Sjekk [Vegvesen trafikk](https://www.vegvesen.no/trafikk/) ved tvil.
 
-Ved nettverksfeil, ufullstendig svar eller data eldre enn ti minutter blir entitetene utilgjengelige. Tidspunktene for gjentakende meldinger tolkes i norsk tid.
+Ved nettverksfeil, ufullstendig svar eller et WFS-svar eldre enn ti minutter blir entitetene utilgjengelige. Enheten forblir registrert og prøver igjen hvert minutt. Tidskontrollen gjelder svarets `timeStamp`. Publiserings-ID-en `pubId` kan være uendret selv om svaret er nytt. Et ferskt svar garanterer ikke at alle hendelser er meldt inn. Tidspunktene for gjentakende meldinger tolkes i norsk tid.
 
 ## Utvikling
 

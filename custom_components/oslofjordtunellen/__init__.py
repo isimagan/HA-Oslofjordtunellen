@@ -15,7 +15,9 @@ async def async_setup_entry(hass, entry):
     coordinator.integration_version = str(
         (await async_get_integration(hass, DOMAIN)).version
     )
-    await coordinator.async_config_entry_first_refresh()
+    # Register the device even if WFS is down. CoordinatorEntity reports
+    # unavailable and keeps polling until the first successful refresh.
+    await coordinator.async_refresh()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 

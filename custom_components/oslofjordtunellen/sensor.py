@@ -23,7 +23,7 @@ class Status(TrafficEntity, SensorEntity):
 
     @property
     def native_value(self):
-        return self.coordinator.data.status
+        return self.coordinator.data.status if self.available else None
 
     @property
     def extra_state_attributes(self):

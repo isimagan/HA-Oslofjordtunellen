@@ -146,16 +146,20 @@ def evaluate(payload, now):
     ):
         raise ValueError("Incomplete WFS response")
 
-    def fresh(stamp):
-        if not -120 <= now.timestamp() - stamp <= 600:
-            raise ValueError("Stale WFS response")
-
-    fresh(datetime.fromisoformat(payload["timeStamp"]).timestamp())
+    # pubId identifies the published dataset and can remain unchanged between
+    # requests. Only the collection timestamp dates this WFS response.
+    stamp = datetime.fromisoformat(payload["timeStamp"])
+    if stamp.utcoffset() is None:
+        raise ValueError("WFS timestamp has no time zone")
+    age = now.timestamp() - stamp.timestamp()
+    if not -120 <= age <= 600:
+        raise ValueError(
+            f"WFS response timestamp {stamp.isoformat()} (age {age:.0f}s) outside accepted range"
+        )
     works = incident = limited = unknown = False
     closed = set()
     for feature in features:
         props = feature["properties"]
-        fresh(int(props["pubId"]))
         if not props["data"]:
             raise ValueError("Missing DATEX data")
         for data in props["data"]:
