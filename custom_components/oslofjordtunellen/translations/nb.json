@@ -31,6 +31,11 @@
       "traffic_incident": {
         "name": "Trafikkhendelse"
       }
+    },
+    "calendar": {
+      "planned_events": {
+        "name": "Planlagte hendelser"
+      }
     }
   }
 }

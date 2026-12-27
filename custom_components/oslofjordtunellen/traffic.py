@@ -52,6 +52,7 @@ class Snapshot:
     status: str | None
     roadworks: bool
     traffic_incident: bool
+    events: tuple | None = ()
 
 
 def values(obj, key):

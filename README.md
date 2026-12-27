@@ -4,7 +4,7 @@ Home Assistant viser meldt fremkommelighet på E134 gjennom Oslofjordtunnelen. T
 
 ## Installasjon for testing
 
-1. Legg til `https://github.com/isimagan/HA-Oslofjordtunellen` som tilpasset pakkelager for integrasjoner i Marketplace eller HACS. Velg standardgrenen `master` hvis du får spørsmål om versjon.
+1. Åpne **Innstillinger → Marketplace → Legg til fra lenke**. Legg til `https://github.com/isimagan/HA-Oslofjordtunellen` som tilpasset pakkelager for integrasjoner i Marketplace eller HACS. Velg standardgrenen `master` hvis du får spørsmål om versjon.
 2. Last ned **Oslofjordtunellen** og start Home Assistant på nytt.
 3. Gå til **Innstillinger → Enheter og tjenester → Legg til integrasjon**, søk etter **Oslofjordtunellen** og bekreft. Du trenger ingen API-nøkkel.
 
@@ -17,6 +17,17 @@ Du kan også kopiere `custom_components/oslofjordtunellen` til `config/custom_co
 | `sensor.oslofjordtunellen_status` | Samlet status med ikonet `mdi:circle` og attributtet `color`. |
 | `binary_sensor.oslofjordtunellen_roadworks` | Veiarbeid eller vedlikehold som pågår nå, også ved fri passasje. |
 | `binary_sensor.oslofjordtunellen_traffic_incident` | Aktiv trafikkhendelse, for eksempel en ulykke, et havari eller et hinder i veien. |
+| `calendar.oslofjordtunellen_planned_events` | Planlagte hendelser med start, slutt, berørt strekning og melding fra Vegvesenet. |
+
+Åpne **Innstillinger → Enheter og tjenester → Oslofjordtunellen**. Utvid oppføringen og velg enheten **Oslofjordtunellen** for å se alle fire entitetene. Velg **Kalender** i sidemenyen for å se hendelsene i kalenderen.
+
+### Planlagte hendelser
+
+Kalenderen er skrivebeskyttet og bruker samme data som sensorene. Den viser fremtidige perioder og pågående perioder som Vegvesenet meldte før start. Meldinger uten kjent sluttid eller avgrensede perioder kan ikke tidfestes som kalenderavtaler. Avsluttede hendelser lagres ikke.
+
+Flere deler av samme melding med lik start og slutt blir én oppføring. Hver natt i en serie vises separat når det er et opphold mellom nettene. Gjentakende perioder beregnes inntil 366 dager frem i norsk tid. Ved uleselig tidsplan kan kalenderen bli utilgjengelig selv om sensorene virker.
+
+### Trafikkstatus
 
 Veiarbeid og trafikkhendelser kan være aktive samtidig. Bare gjeldende meldinger teller. En midlertidig fartsgrense eller et endret kjøremønster alene endrer ikke statusen.
 

@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 from aiohttp import ClientError
@@ -9,6 +10,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import DOMAIN
+from .schedule import planned_events
 from .traffic import Snapshot, evaluate
 
 URL = "https://ogckart-sn1.atlas.vegvesen.no/datex_3_1/ows"
@@ -23,6 +25,8 @@ PARAMS = {
 
 
 class TrafficCoordinator(DataUpdateCoordinator[Snapshot]):
+    integration_version: str
+
     def __init__(self, hass, entry):
         super().__init__(
             hass,
@@ -41,7 +45,9 @@ class TrafficCoordinator(DataUpdateCoordinator[Snapshot]):
             ):
                 response.raise_for_status()
                 payload = await response.json(content_type=None)
-            return evaluate(payload, datetime.now(UTC))
+            return await self.hass.async_add_executor_job(
+                _parse, payload, datetime.now(UTC)
+            )
         except (
             ClientError,
             TimeoutError,
@@ -51,3 +57,13 @@ class TrafficCoordinator(DataUpdateCoordinator[Snapshot]):
             AttributeError,
         ) as err:
             raise UpdateFailed(f"Could not read traffic data: {err}") from err
+
+
+def _parse(payload, now):
+    live = evaluate(payload, now)
+    try:
+        return replace(live, events=planned_events(payload, now))
+    except (ValueError, KeyError, TypeError, AttributeError, OverflowError) as err:
+        # An unsupported future schedule must not hide current road information.
+        logging.getLogger(__name__).warning("Cannot read the traffic calendar: %s", err)
+        return replace(live, events=None)
