@@ -1,0 +1,36 @@
+{
+  "title": "Oslofjordtunellen",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Oslofjordtunellen",
+        "description": "Get traffic reports from Statens vegvesen for the E134 between Gullhaug and Månakrysset."
+      }
+    },
+    "abort": {
+      "already_configured": "Oslofjordtunellen is already configured."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "open": "Open",
+          "restricted": "Restricted traffic",
+          "closed_towards_drammen": "Closed towards Drammen",
+          "closed_towards_drobak": "Closed towards Drøbak",
+          "closed": "Closed"
+        }
+      }
+    },
+    "binary_sensor": {
+      "roadworks": {
+        "name": "Roadworks"
+      },
+      "traffic_incident": {
+        "name": "Traffic incident"
+      }
+    }
+  }
+}
